@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -44,8 +45,17 @@ func (h *Handler) ShowTemplate1(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
-	body := r.Body
-	fmt.Println(body)
+
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		w.Write([]byte(err.Error()))
+	}
+	fmt.Println(string(body))
+
+	// decoder := json.NewDecoder(r.Body)
+	// var user User
+	// decoder.Decode(&user)
+	// fmt.Println(user)
 }
 
 func (h *Handler) AllNotes(w http.ResponseWriter, r *http.Request) {
