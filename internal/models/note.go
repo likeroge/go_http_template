@@ -1,12 +1,17 @@
 package models
 
 type Note struct {
-	Id      int    `json:"id"`
-	Text    string `json:"text"`
+	ID      int    `json:"id"`
 	Title   string `json:"title"`
+	Body    string `json:"text"`
 	Created string `json:"created"`
 }
 
 func NewNote() *Note {
 	return &Note{}
+}
+
+type CreateNote struct {
+	Text  string `json:"text"`
+	Title string `json:"title"`
 }
