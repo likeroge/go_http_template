@@ -18,6 +18,7 @@ func Open(path string) (*Storage, error) {
 	}
 	db.SetMaxOpenConns(1)
 
+	migrate(db)
 	const schema = `
 			CREATE TABLE IF NOT EXISTS notes (
 				id INTEGER PRIMARY KEY AUTOINCREMENT,

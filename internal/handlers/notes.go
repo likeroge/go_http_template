@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"log"
@@ -71,9 +70,7 @@ func (h *NotesHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 	result, err := h.Repo.Delete(int64(deletedId))
 	switch {
-	case errors.Is(sql.ErrNoRows, err):
-		utils.NewResponseError(err).ToJSON(w, http.StatusInternalServerError)
-	case errors.Is(utils.ErrNotFound, err):
+	case errors.Is(err, repos.ErrNoteNotFound):
 		utils.NewResponseError(err).ToJSON(w, http.StatusNotFound)
 	case err != nil:
 		utils.NewResponseError(err).ToJSON(w, http.StatusInternalServerError)
@@ -92,8 +89,8 @@ func (h *NotesHandler) FindNoteByID(w http.ResponseWriter, r *http.Request) {
 	}
 	result, err := h.Repo.GetNoteByID(int64(id))
 	switch {
-	case errors.Is(err, sql.ErrNoRows):
-		utils.NewResponseError(err).ToJSON(w, http.StatusInternalServerError)
+	case errors.Is(err, repos.ErrNoteNotFound):
+		utils.NewResponseError(err).ToJSON(w, http.StatusNotFound)
 	case err != nil:
 		utils.NewResponseError(err).ToJSON(w, http.StatusInternalServerError)
 	default:

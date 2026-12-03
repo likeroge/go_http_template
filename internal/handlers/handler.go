@@ -12,6 +12,7 @@ type Handler struct {
 	pages        *template.Template
 	Repos        *repos.AppRepo
 	NotesHandler *NotesHandler
+	UsersHandler *UsersHandler
 }
 
 func New(p *template.Template, repo *repos.AppRepo) *Handler {
@@ -19,6 +20,7 @@ func New(p *template.Template, repo *repos.AppRepo) *Handler {
 		pages:        p,
 		Repos:        repo,
 		NotesHandler: NewNotesHandler(repo.NotesRepo),
+		UsersHandler: NewUsersHandler(repo.UsersRepo),
 	}
 }
 
@@ -27,10 +29,15 @@ func (h *Handler) Routes() *http.ServeMux {
 
 	mux.Handle("GET /static/", http.FileServerFS(web.Static))
 	mux.HandleFunc("GET /home", h.ShowTemplate1)
+
 	mux.HandleFunc("GET /api/notes", h.NotesHandler.NotesList)
 	mux.HandleFunc("POST /api/notes", h.NotesHandler.Create)
 	mux.HandleFunc("DELETE /api/notes/{id}", h.NotesHandler.Delete)
 	mux.HandleFunc("GET /api/notes/{id}", h.NotesHandler.FindNoteByID)
+
+	mux.HandleFunc("GET /api/users", h.UsersHandler.UsersList)
+	mux.HandleFunc("POST /api/users", h.UsersHandler.Create)
+	mux.HandleFunc("GET /api/users/{id}", h.UsersHandler.GetByID)
 
 	return mux
 }
