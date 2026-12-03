@@ -11,6 +11,7 @@ import (
 	"github.com/likeroge/hello/internal/handlers"
 	"github.com/likeroge/hello/internal/repos"
 	"github.com/likeroge/hello/internal/storage"
+	"github.com/likeroge/hello/internal/utils"
 	"github.com/likeroge/hello/internal/web"
 )
 
@@ -20,7 +21,8 @@ type App struct {
 }
 
 func main() {
-	fmt.Println("Hello world")
+
+	utils.AddLogger()
 
 	store, err := storage.Open("./file.db")
 	if err != nil {
@@ -46,6 +48,8 @@ func main() {
 		Server:  srv,
 		AppRepo: appRepo,
 	}
+
+	log.Println("Server started")
 
 	if err := app.Server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatalf("server: %v", err)
